@@ -69,15 +69,18 @@ export function ZephyrInvestigationDemo() {
   const isIdle = phase === "idle";
 
   return (
-    <DossierFrame
-      className={
-        isIdle
-          ? "border-accent-crimson/40 bg-[#0A0708]/95 animate-demo-aura"
-          : undefined
-      }
-      topHighlightClassName={isIdle ? "via-accent-crimson-light/75" : undefined}
-      animatedBorder
-    >
+    <div className="relative">
+      <DossierFrame
+        className={
+          isIdle
+            ? "border-accent-crimson/40 bg-[#0A0708]/95 animate-demo-aura"
+            : undefined
+        }
+        topHighlightClassName={
+          isIdle ? "via-accent-crimson-light/75" : undefined
+        }
+        animatedBorder
+      >
       {/* Top Cockpit Chrome Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-neutral-800/80 bg-neutral-950/90 py-2.5 sm:px-8">
         <div className="flex items-center gap-2.5">
@@ -194,6 +197,50 @@ export function ZephyrInvestigationDemo() {
           onSkip={completeDemo}
         />
       )}
-    </DossierFrame>
+      </DossierFrame>
+
+      {isIdle && (
+        <div
+          aria-hidden="true"
+          data-testid="demo-try-here-annotation"
+          className="pointer-events-none select-none hidden xl:flex flex-col items-end absolute -right-[112px] bottom-[44px] z-20"
+        >
+          <span
+            className="mr-1 -mb-1 -rotate-6 text-[23px] font-medium leading-none tracking-[0.02em] text-neutral-300/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+            style={{
+              fontFamily:
+                'var(--font-handwritten), "Bradley Hand", "Segoe Print", cursive',
+            }}
+          >
+            try here
+          </span>
+          <svg
+            width="156"
+            height="72"
+            viewBox="0 0 156 72"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="overflow-visible text-neutral-300/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]"
+          >
+            {/* Organic hand-drawn curved dashed shaft sweeping from outside right inward toward the CTA */}
+            <path
+              d="M 142 8 C 138 38, 108 58, 56 54 C 38 52.5, 24 49, 10 47"
+              stroke="currentColor"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeDasharray="6 5 9 4 5 5 8 4"
+            />
+            {/* Hand-drawn pointed arrowhead */}
+            <path
+              d="M 22 39.5 L 8.5 46.8 L 19.5 56"
+              stroke="currentColor"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      )}
+    </div>
   );
 }

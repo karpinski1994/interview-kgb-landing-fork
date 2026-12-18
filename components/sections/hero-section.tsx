@@ -2,20 +2,16 @@
 
 import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { AnchorLink } from "@/components/ui/anchor-link";
 import { GridBackground } from "@/components/visual/grid-background";
 import { ZephyrInvestigationDemo } from "@/components/dossier/zephyr-investigation-demo";
-import { VideoModal } from "@/components/ui/video-modal";
+import { WalkthroughVideoModal } from "@/components/ui/walkthrough-video-modal";
 
 export function HeroSection() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const walkthroughButtonRef = useRef<HTMLButtonElement>(null);
 
   const closeModal = useCallback(() => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
-    }
     setIsVideoOpen(false);
   }, []);
 
@@ -80,44 +76,31 @@ export function HeroSection() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center">
-          {/* Top Scarcity Pill */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-accent-brass/30 bg-accent-brass/10 px-3.5 py-1 font-mono text-[11px] font-medium text-accent-brass">
-            <span className="relative inline-flex h-2 w-2 shrink-0">
-              <span
-                aria-hidden="true"
-                className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-brass opacity-60 motion-reduce:animate-none"
-              />
-              <span
-                aria-hidden="true"
-                className="relative inline-flex h-2 w-2 rounded-full bg-accent-brass"
-              />
-            </span>
-            <span>Free during beta. Limited to 50 early testers.</span>
-          </div>
-
           {/* Main Headline */}
-          <h1 className="mt-4 max-w-4xl text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-bold leading-[1.06] tracking-[-0.035em] text-white">
+          <h1 className="max-w-4xl text-balance text-[clamp(2rem,3.6vw,3.25rem)] font-bold leading-[1.06] tracking-[-0.035em] text-white">
             You don&apos;t need to learn 500 interview questions.{" "}
             <span className="text-accent-crimson-light">You need the right 25.</span>
           </h1>
 
           {/* Subheadline */}
           <p className="mt-3.5 max-w-2xl text-sm sm:text-base leading-relaxed text-neutral-300">
-            Stop guessing what your next interview will cover. Discover the
-            questions most likely to come up based on company-specific research
-            and real candidate experiences.
+            Stop guessing what your next interview will cover. Our agents go
+            undercover in the company&rsquo;s digital footprint, extract
+            intelligence from candidate reports, and identify the questions most
+            likely to appear in your interview interrogation.
           </p>
 
           {/* Compact Action Row */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <Link
+            <AnchorLink
               href="#early-access"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-800 bg-neutral-900/70 px-5 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:border-neutral-700 hover:bg-neutral-900 hover:text-white"
             >
-              <span>Get Free Beta Access</span>
+              <span>Join Wave 2 Early Access</span>
               <span aria-hidden="true">→</span>
-            </Link>
+            </AnchorLink>
             <button
+              ref={walkthroughButtonRef}
               type="button"
               onClick={() => setIsVideoOpen(true)}
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-800 bg-neutral-900/70 px-5 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:border-neutral-700 hover:bg-neutral-900 hover:text-white cursor-pointer"
@@ -133,6 +116,24 @@ export function HeroSection() {
               <span>Watch Walkthrough</span>
             </button>
           </div>
+
+          {/* Supporting Beta Scarcity Statement */}
+          <p className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-accent-brass/30 bg-accent-brass/10 px-3.5 py-1 font-mono text-[11px] font-medium text-accent-brass">
+            <span className="relative inline-flex h-2 w-2 shrink-0">
+              <span
+                aria-hidden="true"
+                className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-brass opacity-60 motion-reduce:animate-none"
+              />
+              <span
+                aria-hidden="true"
+                className="relative inline-flex h-2 w-2 rounded-full bg-accent-brass"
+              />
+            </span>
+            <span>
+              Wave 1 (50 free spots) filled in &lt;24 hours. Join Wave 2 for
+              pay-per-tokens founding pricing (no subscriptions).
+            </span>
+          </p>
 
           {/* Product-First Interactive Demo Above the Fold */}
           <div
@@ -150,28 +151,49 @@ export function HeroSection() {
             />
             <ZephyrInvestigationDemo />
           </div>
+
+          {/* Lightweight above-the-fold social proof trigger */}
+          <AnchorLink
+            href="#field-proof"
+            className="group mt-5 inline-flex items-center gap-2.5 rounded-full border border-neutral-800/90 bg-neutral-950/85 px-4 py-1.5 text-xs text-neutral-300 transition-all hover:border-accent-brass/45 hover:bg-neutral-900 hover:text-white"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent-crimson/50 bg-accent-crimson/15 text-accent-brass transition-transform group-hover:scale-105"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-2.5 w-2.5 translate-x-[0.5px]"
+              >
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </span>
+            <span>
+              <span className="font-semibold text-white">
+                &ldquo;80% was exactly as we found&rdquo;
+              </span>
+              <span className="hidden sm:inline text-neutral-400">
+                {" "}
+                · Watch 3 real engineer opinions
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="font-mono text-[11px] text-accent-brass"
+            >
+              ↓
+            </span>
+          </AnchorLink>
         </div>
       </div>
 
-      {/* Accessible Video Modal */}
-      <VideoModal
+      {/* Accessible Walkthrough Video Modal (shared Vimeo player) */}
+      <WalkthroughVideoModal
         isOpen={isVideoOpen}
         onClose={closeModal}
-        ariaLabel="Interview KGB Product Walkthrough Video"
-        closeLabel="Close video"
-      >
-        <video
-          ref={videoRef}
-          className="h-full w-full object-cover"
-          controls
-          autoPlay
-          playsInline
-          preload="metadata"
-        >
-          <source src="/FIRST%20EXPORT.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-      </VideoModal>
+        triggerRef={walkthroughButtonRef}
+      />
     </section>
   );
 }

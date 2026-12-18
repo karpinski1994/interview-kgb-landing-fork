@@ -1,51 +1,65 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { AgentMark } from "@/components/brand/agent-mark";
+import { AnchorLink } from "@/components/ui/anchor-link";
 import { NAVIGATION, PRIMARY_CTA } from "@/data/navigation";
 
 export function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleAnchorClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
-    setIsOpen(false);
-    if (!href.startsWith("#")) return;
-    const target = document.getElementById(href.slice(1));
-    if (target) {
-      event.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.history.replaceState(null, "", href);
-    }
-  };
+  const closeMenu = () => setIsOpen(false);
 
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-800/80 bg-black/80 backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
-          <Link
+          <AnchorLink
             href="#hero"
-            className="flex items-center gap-2.5 text-white"
+            className="group flex items-center gap-2.5 text-white"
             title="Interview KGB"
+            onClick={closeMenu}
           >
-            <AgentMark size={20} className="text-white" />
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 32 32"
+              fill="none"
+              aria-hidden="true"
+              className="h-5 w-5 shrink-0 text-neutral-300 transition-colors group-hover:text-white"
+            >
+              <path
+                d="M11.6 3L16 4.6L20.4 3L21.9 8.5H10.1L11.6 3Z"
+                fill="currentColor"
+              />
+              <path
+                d="M8.5 10.4H23.5L25.5 12.6H6.5L8.5 10.4Z"
+                fill="currentColor"
+              />
+              <path
+                d="M10.6 14.2H21.4L20.6 17.1H17.2L16.6 15.2H15.4L14.8 17.1H11.4L10.6 14.2Z"
+                fill="currentColor"
+              />
+              <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M7.4 15.2L16 22L24.6 15.2L22.6 22L27.8 23.8L28.8 29H3.2L4.2 23.8L9.4 22L7.4 15.2ZM16 23.2L17.1 25L16 27.6L14.9 25L16 23.2Z"
+                fill="currentColor"
+              />
+            </svg>
             <span className="text-base font-semibold tracking-tight">
               Interview<span className="text-accent-crimson">KGB</span>
             </span>
             <span className="hidden sm:inline-flex items-center rounded border border-accent-brass/25 bg-accent-brass/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent-brass">
               Beta
             </span>
-          </Link>
+          </AnchorLink>
 
           <nav
             className="hidden md:flex items-center gap-7 text-xs font-medium"
             aria-label="Main navigation"
           >
             {NAVIGATION.map((item) => (
-              <Link
+              <AnchorLink
                 key={item.href}
                 href={item.href}
                 className={
@@ -53,7 +67,7 @@ export function SiteHeader() {
                     ? "inline-flex items-center gap-1.5 rounded-full border border-accent-brass/35 bg-accent-brass/[0.07] px-3 py-1 text-xs font-semibold text-accent-brass transition-all hover:border-accent-brass/60 hover:bg-accent-brass/15 hover:text-[#EAD5A6]"
                     : "text-neutral-400 transition-colors hover:text-white focus-visible:text-white"
                 }
-                onClick={(e) => handleAnchorClick(e, item.href)}
+                onClick={closeMenu}
               >
                 {item.highlight && (
                   <span className="relative inline-flex h-1.5 w-1.5 shrink-0">
@@ -68,15 +82,15 @@ export function SiteHeader() {
                   </span>
                 )}
                 <span>{item.label}</span>
-              </Link>
+              </AnchorLink>
             ))}
-            <Link
+            <AnchorLink
               href={PRIMARY_CTA.href}
               className="inline-flex items-center justify-center rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-black shadow-sm transition-colors hover:bg-neutral-200"
-              onClick={() => setIsOpen(false)}
+              onClick={closeMenu}
             >
               {PRIMARY_CTA.label}
-            </Link>
+            </AnchorLink>
           </nav>
 
           <div className="flex items-center gap-3 md:hidden">
@@ -112,7 +126,7 @@ export function SiteHeader() {
         <div className="md:hidden border-t border-neutral-800/80 bg-black/95">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 space-y-1.5">
             {NAVIGATION.map((item) => (
-              <Link
+              <AnchorLink
                 key={item.href}
                 href={item.href}
                 className={
@@ -120,7 +134,7 @@ export function SiteHeader() {
                     ? "flex items-center gap-2 rounded-lg border border-accent-brass/30 bg-accent-brass/[0.07] px-3 py-2.5 text-sm font-semibold text-accent-brass transition-colors hover:border-accent-brass/55 hover:bg-accent-brass/15"
                     : "block rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-300 hover:bg-neutral-900 hover:text-white transition-colors"
                 }
-                onClick={(e) => handleAnchorClick(e, item.href)}
+                onClick={closeMenu}
               >
                 {item.highlight && (
                   <span
@@ -129,16 +143,16 @@ export function SiteHeader() {
                   />
                 )}
                 <span>{item.label}</span>
-              </Link>
+              </AnchorLink>
             ))}
             <div className="pt-2">
-              <Link
+              <AnchorLink
                 href={PRIMARY_CTA.href}
                 className="block rounded-lg bg-white py-2.5 text-center text-sm font-semibold text-black hover:bg-neutral-200 transition-colors"
-                onClick={(e) => handleAnchorClick(e, PRIMARY_CTA.href)}
+                onClick={closeMenu}
               >
                 {PRIMARY_CTA.label}
-              </Link>
+              </AnchorLink>
             </div>
           </div>
         </div>

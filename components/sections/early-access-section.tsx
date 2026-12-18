@@ -1,4 +1,4 @@
-import { EarlyAccessForm } from "@/components/forms/early-access-form";
+import { EarlyAccessCard } from "@/components/forms/early-access-card";
 import { AgentWatermark } from "@/components/brand/agent-mark";
 import { SectionIndex } from "@/components/brand/section-index";
 import { DossierCornerReticles } from "@/components/visual/dossier-frame";
@@ -6,24 +6,33 @@ import { GridBackground } from "@/components/visual/grid-background";
 import { Reveal } from "@/components/ui/reveal";
 
 const BENEFITS = [
-  "Free beta access during the founding testing period.",
-  "BYOK (Bring Your Own Key) support—test with your own LLM providers and API keys.",
-  "Early product access before public release.",
-  "Priority onboarding for your upcoming interview loops.",
-  "Direct opportunity to influence product development.",
-  "Clear post-beta transition—founding testers receive advance notice and preferred terms before paid plans launch.",
+  {
+    lead: "No monthly subscriptions",
+    detail:
+      "paid per tokens usage — pay only for the tokens your investigations actually use.",
+  },
+  {
+    lead: "Earn free credits",
+    detail:
+      "help us improve Interview KGB by submitting anonymized interview answers and recommending the system.",
+  },
+  {
+    lead: "Priority onboarding",
+    detail:
+      "we're letting users in small batches so report quality stays high.",
+  },
 ];
 
 export function EarlyAccessSection() {
   return (
-    <Reveal
-      id="early-access"
-      className="relative overflow-hidden border-b border-neutral-900 bg-[#040504] py-24 lg:py-32"
-    >
+    <Reveal className="relative overflow-hidden border-b border-neutral-900 bg-[#040504] py-24 lg:py-32">
       <GridBackground tone="brass" size={64} withSpotlight />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl border border-accent-crimson/25 bg-[#080909] p-6 sm:p-10 lg:p-14 shadow-[0_32px_100px_rgba(0,0,0,0.85)]">
+        <div
+          id="early-access"
+          className="relative overflow-hidden rounded-2xl border border-accent-crimson/25 bg-[#080909] p-6 sm:p-10 lg:p-14 shadow-[0_32px_100px_rgba(0,0,0,0.85)]"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-brass/70 to-transparent"
@@ -37,69 +46,55 @@ export function EarlyAccessSection() {
             <div className="lg:col-span-7">
               <SectionIndex
                 index="07"
-                label="Founding Beta"
+                label="Wave 1 Full in 24 Hours"
                 tone="brass"
-                meta="Limited to 50 Early Testers"
+                meta="Wave 2 Opening Soon"
               />
 
               <h2 className="heading-section mt-5 font-bold text-white">
-                Become one of the first 50{" "}
+                Reserve{" "}
                 <span className="text-accent-crimson-light">
-                  Interview KGB beta testers.
+                  Founding Member Pricing
                 </span>
               </h2>
 
               <p className="mt-4 text-base sm:text-lg text-neutral-300 leading-relaxed">
-                Join the founding beta to get full access to company-specific
-                interview dossiers while we refine the product with experienced
-                engineers.
+                All 50 free beta spots were claimed in under 24 hours. Because
+                every deep investigation runs live research agents and LLM
+                analysis across 15 sources, we can&apos;t keep it free
+                forever—so we&apos;re opening Wave 2 with fair, pay-as-you-go
+                pricing.
               </p>
 
-              <ul className="mt-6 space-y-3">
-                {BENEFITS.map((benefit, index) => {
-                  const isByok = benefit.startsWith("BYOK");
-                  return (
-                    <li
-                      key={index}
-                      className="flex items-start gap-3 text-sm sm:text-base text-neutral-200"
+              <p className="mt-6 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-brass">
+                What Wave 2 Founding Members get:
+              </p>
+
+              <ul className="mt-3.5 space-y-3">
+                {BENEFITS.map((benefit) => (
+                  <li
+                    key={benefit.lead}
+                    className="flex items-start gap-3 text-sm sm:text-base text-neutral-200"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent-brass/30 bg-accent-brass/10 font-mono text-[11px] text-accent-brass"
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[11px] ${
-                          isByok
-                            ? "border-accent-crimson/45 bg-accent-crimson/10 text-accent-crimson-light"
-                            : "border-accent-brass/30 bg-accent-brass/10 text-accent-brass"
-                        }`}
-                      >
-                        ✓
-                      </span>
-                      <span className={isByok ? "text-accent-crimson-light" : undefined}>
-                        {benefit}
-                      </span>
-                    </li>
-                  );
-                })}
+                      ✓
+                    </span>
+                    <span>
+                      <strong className="font-semibold text-white">
+                        {benefit.lead}
+                      </strong>{" "}
+                      — {benefit.detail}
+                    </span>
+                  </li>
+                ))}
               </ul>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-xl border border-neutral-800 bg-neutral-950/95 p-6 sm:p-7">
-                <div className="mb-5 flex items-center justify-between border-b border-neutral-800/80 pb-3.5">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-brass">
-                    Founding Beta Access
-                  </span>
-                  <span className="rounded-full border border-accent-brass/25 bg-accent-brass/10 px-2.5 py-0.5 font-mono text-[10px] text-accent-brass">
-                    50 Spots
-                  </span>
-                </div>
-
-                <EarlyAccessForm submitLabel="Get Free Beta Access" />
-
-                <p className="mt-4 text-xs text-neutral-500 leading-relaxed">
-                  Free during beta. Limited to 50 early testers. No payment
-                  required.
-                </p>
-              </div>
+              <EarlyAccessCard />
             </div>
           </div>
         </div>

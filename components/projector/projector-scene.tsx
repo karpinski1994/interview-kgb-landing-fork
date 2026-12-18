@@ -8,7 +8,7 @@ import "./projector-scene.css";
 
 interface ProjectorSceneProps {
   children: ReactNode;
-  videoRef: RefObject<HTMLVideoElement | null>;
+  videoRef?: RefObject<HTMLVideoElement | null>;
 }
 
 type ScenePhase =
@@ -69,9 +69,9 @@ export function ProjectorScene({ children, videoRef }: ProjectorSceneProps) {
     return () => timers.forEach(window.clearTimeout);
   }, [reducedMotion]);
 
-  // Start playback only after the projecting stage.
+  // Start playback only after the projecting stage (for native <video> children).
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (phase !== "playing" || !videoRef) return;
 
     const video = videoRef.current;
     if (!video) return;
@@ -81,8 +81,9 @@ export function ProjectorScene({ children, videoRef }: ProjectorSceneProps) {
     });
   }, [phase, videoRef]);
 
-  // Pause and reset video when modal closes / scene unmounts.
+  // Pause and reset native <video> when modal closes / scene unmounts.
   useEffect(() => {
+    if (!videoRef) return;
     const video = videoRef.current;
     return () => {
       if (video) {

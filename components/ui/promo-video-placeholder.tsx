@@ -1,68 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { VideoModal } from "@/components/ui/video-modal";
+import { useCallback, useRef, useState } from "react";
+import { AnchorLink } from "@/components/ui/anchor-link";
+import { WalkthroughVideoModal } from "@/components/ui/walkthrough-video-modal";
 import { ProjectorScreen } from "@/components/projector/projector-screen";
-import { ProjectorScene } from "@/components/projector/projector-scene";
 
 export interface PromoVideoPlaceholderProps {
-  /** Optional video source. When provided, clicking play opens the modal and
-   * plays the <video> with controls. */
-  src?: string;
-  /** Optional poster image shown before playback. */
-  poster?: string;
   className?: string;
 }
 
 /**
  * 16:9 cinematic product walkthrough frame with chaos-to-dossier storytelling
- * and an accessible video modal triggered by the central play button.
+ * and a shared accessible Vimeo video modal triggered by the central play button.
  */
 export function PromoVideoPlaceholder({
-  src,
-  poster,
   className,
 }: PromoVideoPlaceholderProps) {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const playButtonRef = useRef<HTMLButtonElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const wasOpenRef = useRef(false);
 
   const closeModal = useCallback(() => {
     setIsVideoOpen(false);
   }, []);
 
-  const scrollToDossier = useCallback(() => {
-    const target =
-      document.getElementById("sample-dossier") ??
-      document.getElementById("the-dossier");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.history.replaceState(null, "", "#sample-dossier");
-    }
-  }, []);
-
   const handlePreviewDossierClick = useCallback(
     (event: React.MouseEvent<HTMLAnchorElement>) => {
-      event.preventDefault();
       event.stopPropagation();
-      scrollToDossier();
     },
-    [scrollToDossier]
+    []
   );
-
-  // Return focus to the play trigger once the modal closes.
-  useEffect(() => {
-    if (isVideoOpen) {
-      wasOpenRef.current = true;
-      return;
-    }
-    if (wasOpenRef.current) {
-      wasOpenRef.current = false;
-      playButtonRef.current?.focus();
-    }
-  }, [isVideoOpen]);
 
   return (
     <>
@@ -96,48 +62,24 @@ export function PromoVideoPlaceholder({
                 See how scattered company research becomes a ranked interview
                 briefing
               </p>
-              <Link
+              <AnchorLink
                 href="#sample-dossier"
                 onClick={handlePreviewDossierClick}
                 className="mt-1.5 inline-block font-mono text-[10px] text-neutral-400 transition-colors hover:text-accent-brass"
               >
                 Try the interactive demo above ↑
-              </Link>
+              </AnchorLink>
             </div>
           </div>
         </div>
       </ProjectorScreen>
 
-      {/* Accessible Video Modal with Interview KGB Screening Room */}
-      <VideoModal
+      {/* Shared Accessible Walkthrough Video Modal */}
+      <WalkthroughVideoModal
         isOpen={isVideoOpen}
         onClose={closeModal}
-        ariaLabel="Interview KGB Product Walkthrough Video"
-        closeLabel="Close video"
-        bodyClassName="projector-modal__body"
-      >
-        <ProjectorScene videoRef={videoRef}>
-          {src ? (
-            <video
-              ref={videoRef}
-              className="h-full w-full object-cover"
-              controls
-              playsInline
-              preload="auto"
-              poster={poster}
-            >
-              <source src={src} type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
-          ) : (
-            <div className="flex h-full items-center justify-center bg-[#080605] p-6 text-center">
-              <p className="font-mono text-sm text-[#D0B68D]">
-                Product walkthrough unavailable.
-              </p>
-            </div>
-          )}
-        </ProjectorScene>
-      </VideoModal>
+        triggerRef={playButtonRef}
+      />
     </>
   );
 }

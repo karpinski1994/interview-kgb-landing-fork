@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AnchorLink } from "@/components/ui/anchor-link";
 import { SectionIndex } from "@/components/brand/section-index";
 import { EvidenceBadge } from "@/components/visual/evidence-badge";
 import { GridBackground } from "@/components/visual/grid-background";
@@ -27,7 +27,7 @@ export function DossierSection() {
           <div className="lg:col-span-6">
             <SectionIndex
               index="01"
-              label="The Intelligence Dossier"
+              label="The Intelligence Report"
               tone="brass"
               meta="Sample Briefing"
             />
@@ -75,7 +75,7 @@ export function DossierSection() {
 
           {/* Right column: Product Walkthrough Showcase */}
           <div className="lg:col-span-6">
-            <PromoVideoPlaceholder src="/FIRST%20EXPORT.mp4" />
+            <PromoVideoPlaceholder />
           </div>
         </div>
 
@@ -84,16 +84,17 @@ export function DossierSection() {
           <p className="text-sm text-neutral-300">
             Want a briefing like this for your next target company?{" "}
             <span className="font-mono text-xs text-accent-brass">
-              Free during beta · Limited to 50 early testers.
+              Wave 1 (50 free spots) filled in &lt;24h · Join Wave 2 for
+              pay-per-tokens founding pricing.
             </span>
           </p>
-          <Link
+          <AnchorLink
             href="#early-access"
             className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-xs font-semibold text-black shadow-sm transition-colors hover:bg-neutral-200"
           >
-            <span>Get Free Beta Access</span>
+            <span>Join Wave 2 Early Access</span>
             <span aria-hidden="true">→</span>
-          </Link>
+          </AnchorLink>
         </div>
       </div>
     </Reveal>

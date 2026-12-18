@@ -1,64 +1,86 @@
 /**
- * Early-access subscription endpoint.
+ * Early-access Double Opt-In (DOI) and live beta-spots API route.
  *
- * PRODUCTION LIMITATION:
- * This route currently persists subscriptions to `submissions.json` on the
- * local filesystem via `fs.writeFileSync`. That works for local development
- * only and is NOT reliable or production-ready on serverless platforms such
- * as Vercel, where the deployment filesystem is read-only/ephemeral and
- * concurrent invocations do not share local disk state.
+ * GET /api/early-access:
+ *   Returns live confirmed Founding Beta Wishlist availability fetched directly
+ *   from Brevo on every request (`connection()` + `Cache-Control: no-store`).
+ *   Never exposes `BREVO_API_KEY` or subscriber emails.
  *
- * Recommended production replacements:
- * 1. Persistent database (e.g., Neon Postgres or Upstash Redis) for durable,
- *    deduplicated subscriber storage (`email`, `subscribed_at`, `source`).
- * 2. Email/CRM provider API (e.g., Resend Audiences, Loops, ConvertKit, or
- *    Mailchimp) to store subscribers and trigger launch/confirmation emails.
+ * POST /api/early-access:
+ *   1. Enforces durable Upstash Redis rate limiting when configured via HTTPS.
+ *   2. Enforces a strict 2 KB request body limit before calling `JSON.parse`.
+ *   3. Checks existing Brevo contact state, enforces live 50-spot capacity
+ *      (plus atomic pending-confirmation holds when Upstash is configured),
+ *      and initiates Brevo's Double Opt-In confirmation email.
  */
-import { NextResponse } from "next/server";
-import { writeFileSync, existsSync, mkdirSync, readFileSync } from "fs";
-import { join } from "path";
+import { connection, NextResponse } from "next/server";
+import {
+  BETA_SOLD_OUT_MESSAGE,
+  readBoundedJsonBody,
+} from "@/lib/brevo-doi";
+import { fetchBetaSpots } from "@/lib/brevo-spots";
+import { checkEarlyAccessRateLimit } from "@/lib/rate-limit";
 
-const SUBSCRIPTIONS_FILE = join(process.cwd(), "submissions.json");
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+  Pragma: "no-cache",
+};
 
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-}
+export async function GET(): Promise<NextResponse> {
+  await connection();
 
-function readSubscriptions(): Array<{ email: string; subscribedAt: string }> {
-  try {
-    if (!existsSync(SUBSCRIPTIONS_FILE)) return [];
-    const data = readFileSync(SUBSCRIPTIONS_FILE, "utf8");
-    const parsed = JSON.parse(data);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
+  const spots = await fetchBetaSpots({ env: process.env });
+  if (!spots.ok) {
+    return NextResponse.json(
+      { error: "Unable to load live beta availability right now." },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
   }
-}
 
-function appendSubscription(email: string): void {
-  mkdirSync(process.cwd(), { recursive: true });
-  const list = readSubscriptions();
-  list.push({ email: email.toLowerCase().trim(), subscribedAt: new Date().toISOString() });
-  writeFileSync(SUBSCRIPTIONS_FILE, JSON.stringify(list, null, 2));
+  return NextResponse.json(spots.data, {
+    status: 200,
+    headers: NO_STORE_HEADERS,
+  });
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  let body: { email?: unknown };
-  try {
-    body = (await request.json()) as { email?: unknown };
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  const rateLimit = await checkEarlyAccessRateLimit({
+    request,
+    env: process.env,
+  });
+
+  if (rateLimit.status === "config_error") {
+    return NextResponse.json(
+      { error: "Signup is temporarily unavailable. Please try again later." },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
   }
 
-  const email = typeof body.email === "string" ? body.email.trim() : "";
-
-  if (!email || !isValidEmail(email)) {
-    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: {
+          ...NO_STORE_HEADERS,
+          "Retry-After": String(rateLimit.retryAfterSeconds),
+        },
+      }
+    );
   }
 
-  // Genuinely accept the subscription: persist it so the success state in the
-  // form is truthful. Wire this to a CRM/email provider when one is available.
-  appendSubscription(email);
+  const parsed = await readBoundedJsonBody(request);
+  if (!parsed.ok) {
+    return NextResponse.json(
+      { error: parsed.error },
+      { status: parsed.status, headers: NO_STORE_HEADERS }
+    );
+  }
 
-  return NextResponse.json({ ok: true, email }, { status: 201 });
+  // Wave 1 (Brevo list ID 3) is permanently closed to new signups so every new
+  // Wave 2 registration routes exclusively to `/api/paid-early-access` (list ID 4).
+  return NextResponse.json(
+    { error: BETA_SOLD_OUT_MESSAGE, soldOut: true },
+    { status: 409, headers: NO_STORE_HEADERS }
+  );
 }

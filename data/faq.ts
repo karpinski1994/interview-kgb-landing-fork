@@ -33,12 +33,12 @@ export const FAQS: FAQ[] = [
     id: "faq-vs-chatgpt",
     question: "How is it different from ChatGPT?",
     answer:
-      "Interview KGB combines a structured company research process, candidate experiences, engineering signals and job requirements into an organized intelligence dossier.",
+      "Interview KGB combines a structured company research process, candidate experiences, engineering signals and job requirements into an organized intelligence report.",
   },
   {
     id: "faq-launch",
-    question: "How does the Founding Beta work—and what happens after?",
+    question: "How does Wave 2 Early Access work—and how is it priced?",
     answer:
-      "We're onboarding up to 50 early testers for free beta access and priority onboarding. Founding testers can use Interview KGB for free during the beta, share feedback to shape the roadmap, and will receive advance notice and founding-tester terms before any paid plans begin.",
+      "Wave 1 (all 50 free beta spots) filled in under 24 hours. Because every deep investigation runs live research agents and LLM analysis across 15 sources, Wave 2 uses fair pay-per-tokens usage pricing—you only pay for the tokens your investigations actually use, with no monthly subscriptions. You can also earn free credits by helping us improve Interview KGB—submit anonymized interview answers or recommend the system. Original Wave 1 founding testers keep their free beta access.",
   },
 ];

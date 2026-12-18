@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test --test-isolation=none lib/brevo-doi.test.ts lib/brevo-spots.test.ts lib/paid-early-access.test.ts lib/rate-limit.test.ts lib/brevo-template-sync.test.ts lib/vimeo.test.ts",
+    "brevo:sync-template": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/sync-brevo-template.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

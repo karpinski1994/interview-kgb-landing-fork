@@ -252,7 +252,7 @@ export function DossierPreview({
           <div className="flex justify-start pt-1">
             <div
               role="tablist"
-              aria-label="Dossier preview sections"
+              aria-label="Report preview sections"
               className="flex flex-wrap items-center gap-1 rounded-lg border border-neutral-800 bg-black p-1"
             >
               {tabs.map((tab) => {
@@ -283,7 +283,7 @@ export function DossierPreview({
           <div>
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm sm:text-base font-semibold text-white">
-                Company-Specific Dossier Structure
+                Company-Specific Report Structure
               </h3>
               <span className="font-mono text-[11px] text-neutral-500">
                 Documented facts vs. inferred questions clearly labeled
@@ -341,7 +341,7 @@ export function DossierPreview({
                     : `Show remaining ${dataset.questions.length - 3} Top-10 questions ▾`}
                 </span>
                 <span className="font-mono text-[11px] text-neutral-500">
-                  Top 25 &amp; Top 50 unlocked in full dossiers
+                  Top 25 &amp; Top 50 unlocked in full reports
                 </span>
               </button>
             )}

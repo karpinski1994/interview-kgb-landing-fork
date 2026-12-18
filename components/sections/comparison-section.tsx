@@ -21,7 +21,7 @@ const COMPARISON_ROWS = [
   {
     index: "04",
     generic: "Manual research required.",
-    kgb: "Consolidated intelligence dossier.",
+    kgb: "Consolidated intelligence report.",
   },
 ];
 
